@@ -338,7 +338,9 @@ def test_link_pages(recipe):
     root = recipe(("Test Soup", "\"Soup </script> & 'Bread'\""), ("1 onion", "1 </script> onion"))
     assert build_content.main(["--stubs", "dist"], root=root) == 0
     page = (root / "dist/recipes/test-soup/index.html").read_text()
-    assert '"../../#/recipes/test-soup"' in page
+    assert 'href="../../#/recipes/test-soup"' in page
+    assert 'http-equiv="Content-Security-Policy" content="default-src \'self\';' in page
+    assert "<script>" not in page  # the policy blocks inline scripts
     assert "<title>Soup &lt;/script&gt; &amp;" in page
     assert page.count("</script>") == 2  # only the two real ones
     ld = json.loads(page.split('ld+json">')[1].split("</script>")[0])
@@ -359,6 +361,22 @@ def test_custom_domain_is_used(book):
     (book / "public/CNAME").write_text("recipes.example.com\n")
     content, _ = load(book)
     assert content.site.url == "https://recipes.example.com/"
+
+
+def test_unsafe_markdown_is_harmless(book):
+    folder = book / "content/recipes/test-soup"
+    body = "[a](javascript:alert(1)) [b](data:text/html,x) [c](https://ok.example) <img onerror=x>"
+    (folder / "recipe.md").write_text(GOOD + f"\n## Notes\n{body}\n")
+    content, _ = load(book)
+    runs = [i for s in content.recipes[0].sections for b in s.blocks for i in b.text]
+    assert {i.href for i in runs if i.href} == {"https://ok.example"}
+    assert any("<img onerror=x>" in i.text for i in runs)  # plain text, which React escapes
+
+
+def test_notes_stay_on_one_line(capsys, monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    build_content.say("note", "bad\n::error::sneaky")
+    assert all(not line.startswith("::error") for line in capsys.readouterr().out.splitlines())
 
 
 # --- new_recipe.py ----------------------------------------------------------

@@ -41,7 +41,7 @@ export function Washi({ seed, className = '' }: { seed: number; className?: stri
 }
 
 /** A folded-over corner of gingham. */
-export function GinghamCorner({ className = '' }: { className?: string }) {
+function GinghamCorner({ className = '' }: { className?: string }) {
   return <span className={`gingham ${className}`} aria-hidden="true" />;
 }
 

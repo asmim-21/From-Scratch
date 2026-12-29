@@ -23,6 +23,8 @@ from models import Basic, Chapter, Recipe, Section, Site
 from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parent.parent
+# Shared with vite.config.ts, so every page has the same policy.
+CSP = (Path(__file__).parent / "csp.txt").read_text(encoding="utf-8").strip()
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +155,8 @@ def stub_page(recipe: Recipe, site: Site) -> str:
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="{CSP}" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{esc(title)}</title>
     <meta name="description" content="{esc(description)}" />
@@ -166,7 +170,7 @@ def stub_page(recipe: Recipe, site: Site) -> str:
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{ld}</script>
     <meta http-equiv="refresh" content="0; url={esc(target)}" />
-    <script>location.replace({json.dumps(target)});</script>
+    <script src="../../open-recipe.js" defer></script>
   </head>
   <body>
     <p><a href="{esc(target)}">Open {esc(recipe.title)} in the book</a></p>
@@ -186,6 +190,9 @@ def write_stubs(content: Content, dist: Path) -> None:
 
 
 def say(label: str, message: str) -> None:
+    # One line only: a line break in a recipe's settings must not be able to start
+    # a line of its own, which GitHub Actions could read as a command.
+    message = " ".join(message.split())
     print(f"  {label}  {message}", file=sys.stderr)
     if os.environ.get("GITHUB_ACTIONS"):
         # Shows up on the workflow's summary page, so a skipped recipe isn't missed.

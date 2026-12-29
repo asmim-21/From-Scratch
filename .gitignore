@@ -1,12 +1,28 @@
+# Installed packages and tool caches
 node_modules
-dist
 .venv
 __pycache__
 .pytest_cache
 .ruff_cache
-.DS_Store
+*.log
+
+# Build output
+dist
 # Made by scripts/build_content.py from your recipes and photos
 src/generated
 public/photos
+
+# Secrets: never commit these
+.env*
+!.env.example
+*.pem
+*.key
+
+# Files made by macOS, Windows and Linux
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
 # Downloads to unpack, not part of the site
 *.zip
