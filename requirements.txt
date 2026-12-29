@@ -7,4 +7,4 @@ PyYAML>=6,<7
 
 # Only used for checking the code (tests and linting).
 pytest>=8,<10
-ruff>=0.9,<1
+ruff>=0.17.8,<1
