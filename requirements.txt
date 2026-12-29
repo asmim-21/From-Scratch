@@ -2,7 +2,7 @@
 markdown-it-py>=3,<5
 pillow>=13,<14
 pydantic>=2.14.4,<3
-python-frontmatter>=1.1,<2
+python-frontmatter>=1.3.0,<2
 PyYAML>=6,<7
 
 # Only used for checking the code (tests and linting).
