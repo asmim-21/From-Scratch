@@ -119,9 +119,7 @@
   border: 1px solid #e3c3b8;
   border-radius: 8px;
   appearance: none;
-  background: #fff
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500' fill='none' stroke='%236a5d53' stroke-width='1.800' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    right 14px center / 11px no-repeat;
+  background: #fff url('/textures/chevron.svg') right 14px center / 11px no-repeat;
   text-overflow: ellipsis;
   color: var(--ink);
   font-size: 14px;

@@ -7,7 +7,7 @@ import type { Basic, Chapter, Recipe, Site } from '../generated/types';
 // Everything here is made by scripts/build_content.py from the content/ folder.
 export const recipes = recipesJson as unknown as Recipe[];
 export const basics = basicsJson as unknown as Basic[];
-export const chapters = chaptersJson as unknown as Chapter[];
+const chapters = chaptersJson as unknown as Chapter[];
 export const site: Site = siteJson;
 
 /** The back section of the book, treated like one more chapter. */

@@ -47,13 +47,13 @@ export const TABLET: Geometry = { ...DESKTOP, portrait: true, padOuter: 52, padI
 /** A narrower page, so the words stay big enough to read on a phone. */
 export const PHONE: Geometry = { ...TABLET, width: 420, height: 650, padOuter: 42, padInner: 42 };
 
-export const textWidth = (g: Geometry) => g.width - g.padOuter - g.padInner;
-export const textHeight = (g: Geometry) => g.height - g.padTop - g.padBottom;
+const textWidth = (g: Geometry) => g.width - g.padOuter - g.padInner;
+const textHeight = (g: Geometry) => g.height - g.padTop - g.padBottom;
 
 /** Heights of the fixed headings at the top of some pages (kept in step with pages.css). */
-export const PAGE_HEADING = 104;
-export const CONTINUED_HEADING = 52;
-export const INDEX_COLUMN_GAP = 26;
+const PAGE_HEADING = 104;
+const CONTINUED_HEADING = 52;
+const INDEX_COLUMN_GAP = 26;
 
 // ---------------------------------------------------------------------------
 // What goes on the pages
@@ -172,7 +172,7 @@ function splitToFit(
 }
 
 /** Fills boxes (pages or columns) in order. A heading never sits alone at the bottom. */
-export function pour(
+function pour(
   source: FlowItem[],
   height: (item: FlowItem) => number,
   capacity: (box: number) => number,
@@ -250,7 +250,7 @@ export function sectionItems(sections: Section[], owner: string, scale?: Scale):
 }
 
 /** Ingredients (or a basic's "What you need") get tick boxes. */
-export const isShoppingList = (s: Section) => s.key === 'ingredients' || /^what you need$/i.test(s.title);
+const isShoppingList = (s: Section) => s.key === 'ingredients' || /^what you need$/i.test(s.title);
 
 /** Ingredients, and sub-headings like "Jamuns (makes 6)". */
 const scales = (block: Block) =>
@@ -280,7 +280,7 @@ function longest(item: BlockItem, scale: Scale, lineWidth: Measurer['lineWidth']
   return { ...item, scale: undefined, block: { ...item.block, text } };
 }
 
-export function recipeNote(recipe: Recipe): string {
+function recipeNote(recipe: Recipe): string {
   return recipe.time ? minutes(recipe.time) : '';
 }
 

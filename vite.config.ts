@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
+import { createLogger, defineConfig, type Plugin } from 'vite';
 import { root, runPython } from './scripts/run-python.mjs';
+
+const logger = createLogger();
 
 /**
  * While `npm run dev` is running: builds the content first, then again whenever
@@ -16,7 +18,7 @@ function contentPlugin(): Plugin {
     config(_config, env) {
       if (env.isPreview) return;
       const { ok, output } = runPython(['scripts/build_content.py']);
-      console.log(output);
+      logger.info(output);
       if (!ok && !existsSync(join(root, 'src/generated/recipes.json'))) {
         throw new Error('The content could not be built. See the messages above.');
       }
@@ -29,7 +31,7 @@ function contentPlugin(): Plugin {
       let wasBroken = false;
       const rebuild = () => {
         const { ok, output } = runPython(['scripts/build_content.py']);
-        console.log(output);
+        logger.info(output);
         if (!ok) {
           wasBroken = true;
           server.ws.send({
@@ -59,9 +61,46 @@ function siteWordsPlugin(): Plugin {
       const esc = (text: string) =>
         text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
       return html
-        .replaceAll('__TITLE__', esc(site.title))
-        .replaceAll('__DESCRIPTION__', esc(site.description))
-        .replaceAll('__URL__', esc(site.url));
+        .replaceAll('__TITLE__', () => esc(site.title))
+        .replaceAll('__DESCRIPTION__', () => esc(site.description))
+        .replaceAll('__URL__', () => esc(site.url));
+    },
+  };
+}
+
+/**
+ * Adds the Content Security Policy to the built page. Not while `npm run dev` is
+ * running, because Vite's live reloading needs inline scripts and styles.
+ */
+function cspPlugin(): Plugin {
+  return {
+    name: 'from-scratch-csp',
+    apply: 'build',
+    transformIndexHtml(html) {
+      const csp = readFileSync(join(root, 'scripts/csp.txt'), 'utf8').trim();
+      const charset = '<meta charset="utf-8" />';
+      if (!html.includes(charset)) this.error('index.html: no charset tag to put the CSP after.');
+      return html.replace(
+        charset,
+        () => `${charset}\n    <meta http-equiv="Content-Security-Policy" content="${csp}" />`,
+      );
+    },
+  };
+}
+
+/** Takes out page-flip's inline <style>; src/styles/page-flip.css has the same rules. */
+function pageFlipStylesPlugin(): Plugin {
+  const injector = /!function\(t,e\)\{void 0===e&&\(e=\{\}\);var i=e\.insertAt;.*?\}\("\.stf__parent.*?"\);/s;
+  return {
+    name: 'from-scratch-page-flip-styles',
+    apply: 'build',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/\/page-flip\/dist\/js\/[\w.-]+\.js$/.test(id)) return;
+      if (!injector.test(code)) {
+        this.error('page-flip has changed: check its styles against src/styles/page-flip.css.');
+      }
+      return { code: code.replace(injector, ''), map: null };
     },
   };
 }
@@ -82,6 +121,8 @@ export default defineConfig(({ command, isPreview }) => ({
   build: {
     // Recipes are data, not code, so a big book is fine. They get their own file.
     chunkSizeWarningLimit: 4000,
+    // Keep small fonts as files: the Content Security Policy doesn't allow data: addresses.
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         manualChunks: (id) =>
@@ -89,5 +130,5 @@ export default defineConfig(({ command, isPreview }) => ({
       },
     },
   },
-  plugins: [react(), contentPlugin(), siteWordsPlugin()],
+  plugins: [react(), contentPlugin(), siteWordsPlugin(), cspPlugin(), pageFlipStylesPlugin()],
 }));

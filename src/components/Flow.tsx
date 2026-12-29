@@ -7,7 +7,7 @@ import { useServings } from '../lib/servings';
 import { useTicks } from '../lib/ticks';
 
 /** Text with its bold, italics and links. */
-export function Rich({ text }: { text: Inline[] }) {
+function Rich({ text }: { text: Inline[] }) {
   return (
     <>
       {text.map((run, i) => {
@@ -17,7 +17,7 @@ export function Rich({ text }: { text: Inline[] }) {
         if (run.href) {
           const outside = !run.href.startsWith('#');
           node = (
-            <a href={run.href} {...(outside ? { target: '_blank', rel: 'noreferrer' } : {})}>
+            <a href={run.href} {...(outside ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
               {node}
             </a>
           );
@@ -29,7 +29,7 @@ export function Rich({ text }: { text: Inline[] }) {
 }
 
 /** An ingredient with a box to tick while cooking. */
-export function TickItem({ id, text, depth }: { id: string; text: Inline[]; depth: number }) {
+function TickItem({ id, text, depth }: { id: string; text: Inline[]; depth: number }) {
   const { isTicked, toggle } = useTicks();
   return (
     <label className="tick" style={{ '--depth': depth } as CSSProperties}>
